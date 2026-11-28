@@ -5,9 +5,12 @@
   "type": "commonjs",
   "scripts": {
     "check": "node --check game.js && npx playwright test",
-    "test:browser": "npx playwright test"
+    "test:browser": "npx playwright test",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.json"
   },
   "devDependencies": {
-    "@playwright/test": "^1.63.0"
+    "@playwright/test": "^1.63.0",
+    "typescript": "5.9.3"
   }
 }
