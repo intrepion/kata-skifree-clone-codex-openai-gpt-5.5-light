@@ -12,7 +12,7 @@ try{
  for(const f of ['index.html','styles.css','tests','playwright.http.config.js'])fs.cpSync(f,path.join(stage,f),{recursive:true});
  fs.symlinkSync(path.resolve('node_modules'),path.join(stage,'node_modules'));
  const config=path.join(stage,'playwright.http.config.js');
- fs.writeFileSync(config,fs.readFileSync(config,'utf8').replaceAll('4173','41741').replace('reuseExistingServer: true','reuseExistingServer: false'));
+ fs.writeFileSync(config,fs.readFileSync(config,'utf8').replaceAll('4173','41741').replace('reuseExistingServer: true','reuseExistingServer: false')+`\nmodule.exports.use.launchOptions={chromiumSandbox:process.env.COVERAGE_LOCAL_SANDBOX==='1'};`);
  const spec=path.join(stage,'tests/http-ci/game.spec.js');
  fs.writeFileSync(spec,fs.readFileSync(spec,'utf8').replaceAll('4173','41741')+`
 test.beforeEach(async({page})=>{
@@ -29,6 +29,7 @@ test.afterEach(async({page})=>{
  if(run.status!==0)throw run.error||new Error('Browser tests failed');
  const map=createCoverageMap({'game.ts':i.lastFileCoverage()});
  for(const row of fs.readFileSync(path.join(stage,'raw.jsonl'),'utf8').trim().split('\n'))map.merge(JSON.parse(row));
+ if(process.env.COV_REPORT)fs.writeFileSync(path.resolve(process.env.COV_REPORT),JSON.stringify(map.toJSON()));
  console.log(JSON.stringify(map.getCoverageSummary().toJSON()));
 
 }finally{fs.rmSync(stage,{recursive:true,force:true});}
